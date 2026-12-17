@@ -1,6 +1,6 @@
 {
   "name": "intent-interview",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Find out what the user actually wants before building anything, one multiple-choice question at a time.",
   "author": {
     "name": "Rob"

@@ -4,10 +4,6 @@ English · [한국어](README.ko.md)
 
 An agent skill that finds out what you actually want before it builds anything — one multiple-choice question at a time.
 
-![A Claude Code session: the user asks for a sales dashboard, the agent asks seven multiple-choice questions, reads the answers back, and writes INTENT.md without building anything.](assets/demo.gif)
-
-<sub>Recorded in Claude Code with this plugin loaded. Idle time is cut and thinking is sped up. The answers follow an example scenario.</sub>
-
 - **One question per round.** It asks the question whose answer changes the most.
 - **Options are scenes, not feature names.** You pick a picture instead of writing a spec.
 - **No recommended answer on questions about what you want.** A recommendation pulls the answer and hides your intent.
@@ -44,7 +40,38 @@ Or copy [`skills/intent-interview/`](skills/intent-interview/) into your agent's
 
 Tell your agent "interview me before you build this", or call the skill by name. It uses your harness's structured question tool when there is one (`AskUserQuestion` in Claude Code). Otherwise it shows numbered options in chat.
 
-The interview ends with a five-line read-back — outcome, reason, success, limits, out of scope — that you confirm before any work starts. The agent then writes the result to a file, with your answers, its own assumptions, and the open items kept apart. [This INTENT.md](examples/sales-dashboard/INTENT.md) is the one the session in the GIF produced.
+## Final check
+
+Read the five lines covering the outcome, reason, success criterion, limits and exclusions. Choose one option.
+
+1. Confirm
+2. Change the outcome or reason
+3. Change the success criterion
+4. Change a limit or exclusion
+
+Pick 4 and the agent asks which of the two you want to change. Say “leave out forecasts too” and it updates the summary directly. You get all five lines again before confirming. “Yes, except…” counts as a correction.
+
+The final record separates your answers, the agent's judgments and open items. It stays in chat unless you agree on a destination. Building, deploying and sending messages each require separate approval.
+
+## Examples and tests
+
+These Korean transcripts use scripted user replies and live Claude Code responses.
+
+- [Sales dashboard](examples/sales.ko.md) adds forecasts to the exclusions, keeps the read-only limit and confirms the revised summary.
+- [Library list](examples/library.ko.md) changes the reason, adds an offline requirement and stops before confirmation.
+
+Run `python3 -B -m unittest discover -s tests -v` with Python 3. CI checks the plugin, interview rules and both recorded conversations offline. It makes no model calls.
+
+For an optional live check, sign in to Claude Code and run `python3 -B tests/live.py`. The test changes the library's success criterion to a five-minute target, then checks the new summary and final record. It uses your Claude quota.
+
+<details>
+<summary>Earlier sales dashboard demo</summary>
+
+![Claude Code asks seven questions about a sales dashboard and writes INTENT.md.](assets/demo.gif)
+
+This earlier recording uses a previous confirmation menu. See the [original INTENT.md](examples/sales-dashboard/INTENT.md).
+
+</details>
 
 ## When to use something else
 
