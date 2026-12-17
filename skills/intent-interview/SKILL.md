@@ -22,7 +22,7 @@ Done when: you have a list of **settled** and **unknown** items, and every unkno
 
 ### 2. Form a hypothesis
 
-Write in one line what you think the user wants. Add your confidence (0–100%) and the axes that are still missing. There are five axes:
+Track a one-line hypothesis, your confidence estimate (0–100%) and the missing axes privately. Keep guesses and scores out of questions so they cannot steer the answer. There are five axes:
 
 - **Outcome** — what is different when this is done
 - **Reason** — why this, and why now
@@ -34,11 +34,11 @@ Write in one line what you think the user wants. Add your confidence (0–100%) 
 
 Ask one question per round, then wait for the answer. Pick the question whose answer would change the most other answers. Write it so it makes sense on its own, without the surrounding chat.
 
-Use the harness's structured question tool if it has one (for example, `AskUserQuestion` in Claude Code). If it has none, show numbered options in chat and ask for a number.
+Use the harness's structured question tool when available (for example, `AskUserQuestion` in Claude Code). Otherwise number the options in chat. Accept a correction in the user's own words at any time.
 
 Options:
 
-- 2–4 options. Picking one rules out the others.
+- Give 2–4 mutually exclusive options. Use single selection, including for the final check. Ask about independent constraints in separate rounds.
 - Options split different **intents**, not feature names.
 - Each option says what changes if the user picks it.
 - Use plain words a 16-year-old would understand. Spell out internal code names.
@@ -54,7 +54,8 @@ Whether to recommend depends on the question:
 
 Record the answer. Update the hypothesis and the confidence. Choose the next question from the new hypothesis.
 
-- **A correction or "stop":** follow it first. The latest words beat earlier answers.
+- **Stop:** end the interview immediately. Do not ask another question or save an unconfirmed result.
+- **A correction:** replace the old answer. Revisit any answers that depended on it.
 - **"What do you mean?" or "I don't get it":** the question was at fault. Rewrite it as a simpler scene and ask again under the same ID.
 - **"I don't know":** split it into smaller choices. If it is a side branch that does not change the result, mark it open and move on.
 - **Nice-sounding words ("something that just works", "scalable"):** switch to a question about something that really happened. For example: the last thing they paid for, or the last thing they gave up on.
@@ -67,11 +68,20 @@ Stop when you can predict the answers to the next three questions and all five a
 
 ### 6. Read back and confirm
 
-Write the five axes, one line each, in the user's own words. Confirm with a multiple-choice question: "Correct", plus one option for each axis to fix. Fix it and ask again until the user picks "Correct".
+Show all five axes on separate lines in the user's words. Mark assumptions and open details separately. When using a question tool, put the five lines in the question with line breaks so they are visible while choosing. Ask “Does this match what you want?” Use exactly these four choices in the user's language, in order, with no recommendation.
+
+1. Confirm
+2. Change the outcome or reason
+3. Change the success criterion
+4. Change a limit or exclusion
+
+If the user selects a pair without specifying which part to fix, ask one two-choice question to distinguish the two. If only the axis is known, offer 2–4 concrete alternatives for that axis. If the correction is clear, apply it directly. Keep unaffected answers.
+
+After every change, show all five lines again and wait for fresh confirmation. A reply like “yes, except…” is a correction. Only an explicit confirmation of the latest summary completes the interview. Keep assumptions under judgments unless the user specifically adopts them.
 
 ### 7. Record and hand off
 
-Write the confirmed result where the next step will read it: the issue, the spec, or a file in the repo. Keep the user's answers, your own judgments, and open items apart. The interview confirms intent. It does not approve execution, deploys, or messages to other people. Those keep their own approval steps.
+After confirmation, record the five lines under **Confirmed**, then list **Judgments** and **Open items** separately. Use the agreed destination. If no writable destination is agreed, return the record in chat. End there without another question or a menu of next steps. Confirmation covers intent only. Building, deploying, and sending messages require separate authorization.
 
 ## Credits
 
